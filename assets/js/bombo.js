@@ -156,7 +156,7 @@ function sonidoBombo(ms) {
     rod.loop = true;
     const bp = c.createBiquadFilter();
     bp.type = "bandpass";
-    bp.frequency.value = 500;
+    bp.frequency.value = 100;
     bp.Q.value = 0.8;
     const rg = c.createGain();
     rg.gain.value = 0.05;
