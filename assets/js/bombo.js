@@ -156,10 +156,10 @@ function sonidoBombo(ms) {
     rod.loop = true;
     const bp = c.createBiquadFilter();
     bp.type = "bandpass";
-    bp.frequency.value = 3200;
-    bp.Q.value = 0.5;
+    bp.frequency.value = 900;
+    bp.Q.value = 0.8;
     const rg = c.createGain();
-    rg.gain.value = 0.04;
+    rg.gain.value = 0.05;
     const lfo = c.createOscillator();
     lfo.frequency.value = 1 / vuelta;
     const lg = c.createGain();
@@ -174,50 +174,43 @@ function sonidoBombo(ms) {
         n.stop(fin + 0.3);
     });
 
-    // Golpe seco de bola de plástico duro: chasquido + "tac" corto y brillante
+    // Golpe de bola de madera: "toc" hueco y seco, con tres modos de vibración que no son múltiplos exactos
     function golpe(t, v, pan) {
         const p = c.createStereoPanner();
         p.pan.value = pan;
         p.connect(master);
 
+        const base = 600 + Math.random() * 500;
+        [
+            [1, 1, 0.05],
+            [2.4, 0.45, 0.03],
+            [4.1, 0.2, 0.018],
+        ].forEach(([mul, amp, dur]) => {
+            const o = c.createOscillator();
+            o.type = "sine";
+            o.frequency.value = base * mul;
+            const g = c.createGain();
+            g.gain.setValueAtTime(v * amp, t);
+            g.gain.exponentialRampToValueAtTime(0.0005, t + dur * (0.8 + Math.random() * 0.4));
+            o.connect(g);
+            g.connect(p);
+            o.start(t);
+            o.stop(t + dur * 1.5);
+        });
+
+        // Golpe de contacto: ruido muy corto y apagado
         const n = c.createBufferSource();
         n.buffer = ruidoBuf;
         const f = c.createBiquadFilter();
-        f.type = "bandpass";
-        f.frequency.value = 2500 + Math.random() * 3000;
-        f.Q.value = 1.2;
+        f.type = "lowpass";
+        f.frequency.value = 2500 + Math.random() * 1000;
         const ng = c.createGain();
-        ng.gain.setValueAtTime(v, t);
-        ng.gain.exponentialRampToValueAtTime(0.0005, t + 0.015 + Math.random() * 0.01);
+        ng.gain.setValueAtTime(v * 0.4, t);
+        ng.gain.exponentialRampToValueAtTime(0.0005, t + 0.008);
         n.connect(f);
         f.connect(ng);
         ng.connect(p);
-        n.start(t, Math.random() * 1.5, 0.05);
-
-        const o = c.createOscillator();
-        o.type = "triangle";
-        o.frequency.value = 1500 + Math.random() * 1800;
-        const og = c.createGain();
-        og.gain.setValueAtTime(v * 0.35, t);
-        og.gain.exponentialRampToValueAtTime(0.0005, t + 0.02 + Math.random() * 0.02);
-        o.connect(og);
-        og.connect(p);
-        o.start(t);
-        o.stop(t + 0.06);
-
-        // Un leve tintineo de la jaula en algunos golpes
-        if (Math.random() < 0.25) {
-            const m = c.createOscillator();
-            m.type = "sine";
-            m.frequency.value = 3500 + Math.random() * 2500;
-            const mg = c.createGain();
-            mg.gain.setValueAtTime(v * 0.05, t);
-            mg.gain.exponentialRampToValueAtTime(0.0003, t + 0.08);
-            m.connect(mg);
-            mg.connect(p);
-            m.start(t);
-            m.stop(t + 0.1);
-        }
+        n.start(t, Math.random() * 1.5, 0.02);
     }
 
     const pan = () => Math.random() * 1.4 - 0.7;
