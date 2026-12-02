@@ -461,6 +461,9 @@ a.btn:focus-visible {
 .espejo.validado .v-ok {
     display: inline;
 }
+.espejo.validado .bingo-esp {
+    display: none;
+}
 .espejo.validado .bingo-overlay {
     background: rgba(18, 92, 60, 0.96);
 }
