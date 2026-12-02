@@ -22,14 +22,12 @@ function mostrarBola(n, animar) {
     }
 }
 
-let sonidoOn = false,
-    tRev = null;
+let tRev = null;
 
 // El bombo ocupa el sitio de la bola mientras gira
 function revolver(ms) {
     document.body.classList.add("revolviendo");
     $("bombo").classList.add("girando"); // activa el giro y el rebote de las bolitas
-    if (sonidoOn) sonidoBombo(ms);
     clearTimeout(tRev);
     tRev = setTimeout(() => {
         document.body.classList.remove("revolviendo");
@@ -37,19 +35,9 @@ function revolver(ms) {
     }, ms);
 }
 
-// El audio necesita un clic previo: este botón lo activa y lo silencia
-const btn = $("sonidoBtn");
-btn.onclick = () => {
-    if (!sonidoOn && activarAudio()) {
-        sonidoOn = true;
-        btn.textContent = "🔊 Sonido activado";
-    } else {
-        sonidoOn = false;
-        btn.textContent = "🔇 Sonido silenciado";
-    }
-};
-
-crearBombo($("rot"));
+const sincBombo = crearBombo($("rot"));
+const restantes = () => Array.from({ length: 90 }, (_, i) => i + 1).filter((n) => !drawn.includes(n));
+sincBombo(restantes());
 
 // Confeti del cartel de bingo
 (function () {
@@ -76,6 +64,7 @@ if ("BroadcastChannel" in window) {
         if (m.tipo !== "estado") return;
         const hayNueva = m.drawn.length > drawn.length;
         drawn = m.drawn;
+        sincBombo(restantes());
         mostrarBola(drawn.length ? drawn[drawn.length - 1] : "–", hayNueva);
         render();
     };

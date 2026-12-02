@@ -1,24 +1,22 @@
 // Utilidades compartidas por la pantalla principal y el espejo:
 // bolitas del bombo y sonido (sintetizado con Web Audio, sin archivos de audio)
-const DURACION_BOMBO = 2500;
+const DURACION_BOMBO = 5000;
 
 function crearBombo(rot) {
     const bombo = rot.parentElement;
-    const colores = ["var(--red)", "var(--brass)", "#f6efe0", "#2f8f6b", "#3b6fc4"];
-    const RB = 0.08; // radio de cada bola (el bombo mide 1 de ancho)
+    // [fondo, color del número]
+    const estilos = [
+        ["var(--red)", "#fff"],
+        ["var(--brass)", "#23302b"],
+        ["#f6efe0", "#23302b"],
+        ["#2f8f6b", "#fff"],
+        ["#3b6fc4", "#fff"],
+    ];
+    const MAX = 24; // bolas que caben en el bombo a la vez
+    const RB = 0.07; // radio de cada bola (el bombo mide 1 de ancho)
     const LIM = 0.47 - RB; // hasta dónde puede llegar el centro de una bola
     const bolas = [];
-
-    // Las bolas van en el bombo (no en la jaula que gira) para moverse cada una por su cuenta
-    for (let i = 0; i < 14; i++) {
-        const el = document.createElement("span");
-        el.className = "b";
-        el.style.cssText = `left:0;top:0;--c:${colores[i % colores.length]};animation:none`;
-        bombo.appendChild(el);
-        const a = Math.random() * Math.PI * 2,
-            r = 0.3 * Math.sqrt(Math.random());
-        bolas.push({ el, x: Math.cos(a) * r, y: Math.sin(a) * r, vx: 0, vy: 0 });
-    }
+    let primera = true;
 
     function pintar() {
         const W = bombo.clientWidth;
@@ -26,8 +24,54 @@ function crearBombo(rot) {
             b.el.style.transform = `translate(${(0.5 + b.x - RB) * W}px,${(0.5 + b.y - RB) * W}px)`;
         }
     }
-    pintar();
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    // Bola numerada: las del arranque aparecen repartidas; las de relleno caen desde arriba
+    function añadir(n) {
+        const [fondo, txt] = estilos[n % estilos.length];
+        const lado = (2 * RB * 100).toFixed(1) + "cqw";
+        const el = document.createElement("span");
+        el.className = "b";
+        el.textContent = n;
+        el.style.cssText = `left:0;top:0;width:${lado};height:${lado};display:grid;place-items:center;` + `font-size:${(RB * 105).toFixed(1)}cqw;font-weight:800;line-height:1;color:${txt};` + `background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.55),${fondo} 55%);` + "animation:none;opacity:0;transition:opacity .3s";
+        bombo.appendChild(el);
+        const a = Math.random() * Math.PI * 2,
+            r = 0.3 * Math.sqrt(Math.random());
+        bolas.push({
+            el,
+            n,
+            vx: 0,
+            vy: 0,
+            x: primera ? Math.cos(a) * r : (Math.random() - 0.5) * 0.4,
+            y: primera ? Math.sin(a) * r : -0.3,
+        });
+        pintar();
+        setTimeout(() => {
+            el.style.opacity = 1;
+        }, 20);
+    }
+
+    function quitar(b) {
+        b.el.style.opacity = 0;
+        setTimeout(() => b.el.remove(), 350);
+    }
+
+    // Recibe los números que faltan por salir: el bombo solo muestra bolas con esos números
+    function sincronizar(restantes) {
+        const faltan = new Set(restantes);
+        for (let i = bolas.length - 1; i >= 0; i--) {
+            if (!faltan.has(bolas[i].n)) {
+                quitar(bolas[i]);
+                bolas.splice(i, 1);
+            }
+        }
+        const dentro = new Set(bolas.map((b) => b.n));
+        const libres = restantes.filter((n) => !dentro.has(n)).sort(() => Math.random() - 0.5);
+        while (bolas.length < MAX && libres.length) añadir(libres.pop());
+        primera = false;
+    }
+
+    if ("ResizeObserver" in window) new ResizeObserver(pintar).observe(bombo);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return sincronizar;
 
     let prev = performance.now(),
         w = 0; // w = velocidad de giro de la jaula (rad/s)
@@ -113,118 +157,5 @@ function crearBombo(rot) {
         pintar();
     }
     requestAnimationFrame(paso);
-}
-
-let audioCtx = null,
-    ruidoBuf = null;
-
-// Los navegadores solo dejan sonar el audio tras un clic o una tecla del usuario
-function activarAudio() {
-    if (!audioCtx) {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return null;
-        audioCtx = new AC();
-        ruidoBuf = audioCtx.createBuffer(1, audioCtx.sampleRate * 2, audioCtx.sampleRate);
-        const d = ruidoBuf.getChannelData(0);
-        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    }
-    if (audioCtx.state === "suspended") audioCtx.resume();
-    return audioCtx;
-}
-
-function sonidoBombo(ms) {
-    const c = activarAudio();
-    if (!c) return;
-    const t0 = c.currentTime + 0.03,
-        d = ms / 1000,
-        fin = t0 + d,
-        vuelta = 1.1;
-
-    // Compresor suave para que los golpes fuertes no saturen
-    const comp = c.createDynamicsCompressor();
-    comp.connect(c.destination);
-    const master = c.createGain();
-    master.gain.setValueAtTime(0.0001, t0);
-    master.gain.exponentialRampToValueAtTime(0.9, t0 + 0.15);
-    master.gain.setValueAtTime(0.9, fin - 0.35);
-    master.gain.exponentialRampToValueAtTime(0.0001, fin + 0.2);
-    master.connect(comp);
-
-    // Rodadura brillante de las bolas (sin graves, sin eco): sube y baja con cada vuelta
-    const rod = c.createBufferSource();
-    rod.buffer = ruidoBuf;
-    rod.loop = true;
-    const bp = c.createBiquadFilter();
-    bp.type = "bandpass";
-    bp.frequency.value = 100;
-    bp.Q.value = 0.8;
-    const rg = c.createGain();
-    rg.gain.value = 0.05;
-    const lfo = c.createOscillator();
-    lfo.frequency.value = 1 / vuelta;
-    const lg = c.createGain();
-    lg.gain.value = 0.03;
-    lfo.connect(lg);
-    lg.connect(rg.gain);
-    rod.connect(bp);
-    bp.connect(rg);
-    rg.connect(master);
-    [rod, lfo].forEach((n) => {
-        n.start(t0);
-        n.stop(fin + 0.3);
-    });
-
-    // Golpe de bola de madera: "toc" hueco y seco, con tres modos de vibración que no son múltiplos exactos
-    function golpe(t, v, pan) {
-        const p = c.createStereoPanner();
-        p.pan.value = pan;
-        p.connect(master);
-
-        const base = 600 + Math.random() * 500;
-        [
-            [1, 1, 0.05],
-            [2.4, 0.45, 0.03],
-            [4.1, 0.2, 0.018],
-        ].forEach(([mul, amp, dur]) => {
-            const o = c.createOscillator();
-            o.type = "sine";
-            o.frequency.value = base * mul;
-            const g = c.createGain();
-            g.gain.setValueAtTime(v * amp, t);
-            g.gain.exponentialRampToValueAtTime(0.0005, t + dur * (0.8 + Math.random() * 0.4));
-            o.connect(g);
-            g.connect(p);
-            o.start(t);
-            o.stop(t + dur * 1.5);
-        });
-
-        // Golpe de contacto: ruido muy corto y apagado
-        const n = c.createBufferSource();
-        n.buffer = ruidoBuf;
-        const f = c.createBiquadFilter();
-        f.type = "lowpass";
-        f.frequency.value = 2500 + Math.random() * 1000;
-        const ng = c.createGain();
-        ng.gain.setValueAtTime(v * 0.4, t);
-        ng.gain.exponentialRampToValueAtTime(0.0005, t + 0.008);
-        n.connect(f);
-        f.connect(ng);
-        ng.connect(p);
-        n.start(t, Math.random() * 1.5, 0.02);
-    }
-
-    const pan = () => Math.random() * 1.4 - 0.7;
-
-    // Golpes sueltos, de fuerza e intervalo irregulares
-    for (let t = t0 + 0.05; t < fin - 0.05; t += 0.02 + Math.random() * 0.1) {
-        golpe(t, 0.12 + Math.random() * 0.3, pan());
-    }
-
-    // Una vez por vuelta las bolas caen juntas: racha de golpes más fuertes
-    for (let t = t0 + vuelta * 0.55; t < fin - 0.1; t += vuelta) {
-        const k = 8 + Math.floor(Math.random() * 6);
-        for (let j = 0; j < k; j++) {
-            golpe(t + j * 0.025 + Math.random() * 0.03, 0.35 + Math.random() * 0.35, pan());
-        }
-    }
+    return sincronizar;
 }

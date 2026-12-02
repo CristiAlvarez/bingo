@@ -1,6 +1,7 @@
 const $ = (id) => document.getElementById(id);
 let pool, drawn;
 let girando = false;
+let sincBombo = () => {}; // actualiza las bolas del bombo con los números que faltan
 let revisando = false; // hay un bingo cantado pendiente de revisar
 let validado = false; // el bingo se ha dado por correcto
 
@@ -16,6 +17,7 @@ function barajar(lista) {
 function aplicarEstado(lista) {
     drawn = lista;
     pool = barajar(Array.from({ length: 90 }, (_, i) => i + 1).filter((n) => !drawn.includes(n)));
+    sincBombo(pool);
     const ultima = drawn[drawn.length - 1];
     mostrarBola(ultima ?? "–", false);
     $("draw").disabled = !pool.length || girando || revisando;
@@ -45,15 +47,6 @@ function render() {
         .join("");
 }
 
-function say(t) {
-    if ($("voice").checked && "speechSynthesis" in window) {
-        const u = new SpeechSynthesisUtterance(t);
-        u.lang = "es-ES";
-        speechSynthesis.cancel();
-        speechSynthesis.speak(u);
-    }
-}
-
 function mostrarBola(n, animar = true) {
     const b = $("ball");
     b.textContent = n;
@@ -61,7 +54,6 @@ function mostrarBola(n, animar = true) {
         b.classList.remove("pop");
         void b.offsetWidth;
         b.classList.add("pop");
-        say(String(n));
     }
 }
 
@@ -69,6 +61,7 @@ function draw() {
     if (!pool.length || girando || revisando) return;
     const n = pool.pop();
     drawn.push(n);
+    sincBombo(pool);
     mostrarBola(n);
     $("draw").disabled = !pool.length;
     render();
@@ -97,7 +90,6 @@ function revolver() {
     $("draw").disabled = true;
     $("mix").disabled = true;
     $("count").textContent = "Revolviendo el bombo…";
-    if ($("sonido").checked) sonidoBombo(DURACION_BOMBO);
     if (canal) canal.postMessage({ tipo: "bombo", ms: DURACION_BOMBO });
     setTimeout(() => {
         girando = false;
@@ -120,7 +112,6 @@ function setRevision(v) {
     $("mix").disabled = v || girando;
     if (v) {
         $("count").textContent = "Bingo cantado: revisando el cartón…";
-        say("¡Bingo!");
     } else {
         render();
     }
@@ -133,7 +124,6 @@ $("correcto").onclick = () => {
     $("correcto").hidden = true;
     $("bingo").textContent = "Continuar partida";
     $("count").textContent = "Bingo correcto. ¡Enhorabuena!";
-    say("Bingo correcto");
     if (canal) canal.postMessage({ tipo: "bingo-ok" });
 };
 $("bingo").onclick = () => {
@@ -141,6 +131,7 @@ $("bingo").onclick = () => {
 };
 $("mix").onclick = revolver;
 crearBombo($("rot"));
+sincBombo = crearBombo($("rot"));
 $("draw").onclick = draw;
 $("reset").onclick = start;
 aplicarEstado([]);
