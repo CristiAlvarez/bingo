@@ -153,6 +153,11 @@ button.bingo {
     color: #fff;
     font-weight: 800;
 }
+button.correcto {
+    background: #2f8f6b;
+    color: #fff;
+    font-weight: 800;
+}
 button.alt {
     background: transparent;
     color: inherit;
@@ -443,5 +448,51 @@ a.btn:focus-visible {
     }
     .puntos i {
         opacity: 1;
+    }
+}
+/* Bingo validado en el espejo */
+.v-ok,
+.bingo-marca {
+    display: none;
+}
+.espejo.validado .v-esp {
+    display: none;
+}
+.espejo.validado .v-ok {
+    display: inline;
+}
+.espejo.validado .bingo-overlay {
+    background: rgba(18, 92, 60, 0.96);
+}
+.espejo.validado .bingo-titulo {
+    text-shadow:
+        0.04em 0.06em 0 #2f8f6b,
+        0 0 0.3em rgba(47, 143, 107, 0.8);
+}
+.espejo.validado .bingo-marca {
+    display: grid;
+    place-items: center;
+    width: min(14vw, 22vh);
+    aspect-ratio: 1;
+    margin: 0 auto 0.15em;
+    border-radius: 50%;
+    background: #2f8f6b;
+    color: #fff;
+    font-size: min(9vw, 14vh);
+    font-weight: 800;
+    box-shadow: 0 0 0 0.8vmin #f6efe0;
+    animation: sello 0.6s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+@keyframes sello {
+    from {
+        transform: scale(0) rotate(-30deg);
+    }
+    to {
+        transform: none;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .espejo.validado .bingo-marca {
+        animation: none;
     }
 }
