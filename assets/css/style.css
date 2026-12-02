@@ -154,12 +154,12 @@ button.bingo {
     font-weight: 800;
 }
 button.correcto {
-    background: #2f8f6b;
+    background: #272b35;
     color: #fff;
     font-weight: 800;
 }
 button.alt {
-    background: transparent;
+    background: #352727;
     color: inherit;
     border: 1.5px solid currentColor;
 }
@@ -455,12 +455,12 @@ a.btn:focus-visible {
     display: none;
 }
 .espejo.validado .bingo-overlay {
-    background: rgba(18, 92, 60, 0.96);
+    background: rgba(9, 131, 180, 0.96);
 }
 .espejo.validado .bingo-titulo {
     text-shadow:
-        0.04em 0.06em 0 #2f8f6b,
-        0 0 0.3em rgba(47, 143, 107, 0.8);
+        0.04em 0.06em 0 rgba(9, 131, 180, 0.96),
+        0 0 0.3em rgba(9, 131, 180, 0.96);
 }
 .espejo.validado .bingo-marca {
     display: grid;
@@ -469,7 +469,7 @@ a.btn:focus-visible {
     aspect-ratio: 1;
     margin: 0 auto 0.15em;
     border-radius: 50%;
-    background: #2f8f6b;
+    background: #0c32c7;
     color: #fff;
     font-size: min(9vw, 14vh);
     font-weight: 800;
@@ -512,4 +512,170 @@ a.btn:focus-visible {
     .espejo.revolviendo .bombo {
         animation: none;
     }
+}
+
+/* Pantalla principal: el tablero completo siempre a la vista, sin desplazarse */
+body:not(.espejo) main {
+    min-height: calc(100vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    min-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    display: flex;
+    flex-direction: column;
+}
+body:not(.espejo) h2 {
+    margin: 14px 0 6px;
+}
+body:not(.espejo) .board {
+    flex: 1;
+    min-height: 240px;
+    grid-template-rows: repeat(9, minmax(0, 1fr));
+}
+body:not(.espejo) .board div {
+    aspect-ratio: auto;
+    font-size: clamp(0.8rem, min(2.4vw, 3.6vh), 1.6rem);
+}
+@media (max-height: 720px) and (min-width: 561px) {
+    body:not(.espejo) h1 {
+        display: none;
+    }
+    body:not(.espejo) .top {
+        padding: 12px;
+        gap: 14px;
+    }
+    body:not(.espejo) .ball,
+    body:not(.espejo) .bombo {
+        width: 110px;
+        height: 110px;
+    }
+    body:not(.espejo) .ball {
+        font-size: 3rem;
+    }
+}
+/* Colores del logotipo: azul #007de9 y blanco */
+:root {
+    --bg: #eaf4fe;
+    --panel: #fff;
+    --ink: #082a52;
+    --muted: #4a6d94;
+    --felt: #0069c6;
+    --ball: #fff;
+    --red: #007de9;
+    --brass: #0a3f7d;
+    --line: #c6dff7;
+    color-scheme: light;
+}
+.top {
+    color: #fff;
+}
+.ball {
+    background: radial-gradient(circle at 35% 30%, #fff, #fff 55%, #cfe3f8);
+    color: #082a52;
+}
+.last span {
+    color: #082a52;
+}
+.bombo {
+    border-color: #fff;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.12), rgba(0, 30, 80, 0.35));
+    box-shadow: inset 0 0 18px rgba(0, 30, 80, 0.5);
+}
+button {
+    background: #fff;
+    color: #0a3f7d;
+}
+button.bingo:not(.alt) {
+    background: #082a52;
+    color: #fff;
+}
+
+/* Espejo: logotipo de fondo y bola azul */
+.espejo {
+    background: #fff;
+}
+.espejo::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: url(/assets/img/logo.svg) center 60% / min(110vw, 170vh) no-repeat;
+    opacity: 0.02;
+}
+.espejo.revolviendo::before {
+    display: none;
+}
+.espejo .board div:not(.on) {
+    background: rgba(255, 255, 255, 0.8);
+}
+.espejo .ball {
+    background: radial-gradient(circle at 35% 30%, #6fc0ff 0, #007de9 40%, #0057a8 75%, #00346b 100%);
+    box-shadow: 0 5vh 4vh -2vh rgba(0, 40, 100, 0.45);
+}
+.espejo .ball .num {
+    background: radial-gradient(circle at 40% 35%, #fff 0, #f2f8ff 65%, #cfe3f8 100%);
+}
+.bingo-overlay {
+    background: rgba(6, 40, 86, 0.96);
+    color: #fff;
+}
+.bingo-titulo {
+    color: #fff;
+    text-shadow:
+        0.04em 0.06em 0 #007de9,
+        0 0 0.3em rgba(93, 180, 245, 0.8);
+}
+.bingo-sub {
+    color: #8fd0ff;
+}
+/* Espejo: logotipo y título arriba, a todo el ancho */
+.espejo::before {
+    display: none;
+}
+.espejo main {
+    grid-template-rows: auto 1fr;
+    row-gap: 1.5vh;
+}
+.espejo .cabecera {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1vh;
+    text-align: center;
+}
+.espejo .cabecera img {
+    height: 20vh;
+    width: auto;
+}
+.espejo .cabecera h1 {
+    margin: 0;
+    font-size: 1.5vw;
+    line-height: 1.1;
+    font-weight: 800;
+    color: var(--ink);
+}
+.espejo .ball,
+.espejo .bombo {
+    grid-column: 1;
+    grid-row: 2;
+    width: min(100%, calc(100vh - 48px - 30vh));
+}
+.espejo .board {
+    grid-column: 2;
+    grid-row: 2;
+    width: min(100%, calc((100vh - 48px - 30vh) * 10 / 9));
+}
+.espejo .board div:not(.on) {
+    background: #fff;
+}
+.espejo.revolviendo .cabecera {
+    visibility: hidden;
+}
+
+/* Bolas con un azul más suave y apagado */
+.espejo .ball {
+    background: radial-gradient(circle at 35% 30%, #c4d9ee 0, #7aa4cf 40%, #4a7aab 75%, #2c4d73 100%);
+}
+.ball {
+    border-color: #6f9cc9;
 }

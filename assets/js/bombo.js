@@ -6,11 +6,11 @@ function crearBombo(rot) {
     const bombo = rot.parentElement;
     // [fondo, color del número]
     const estilos = [
-        ["var(--red)", "#fff"],
-        ["var(--brass)", "#23302b"],
-        ["#f6efe0", "#23302b"],
-        ["#2f8f6b", "#fff"],
-        ["#3b6fc4", "#fff"],
+        ["#ffffff", "#2c4d73"],
+        ["#4a7aab", "#fff"],
+        ["#a9c6e3", "#2c4d73"],
+        ["#6f9cc9", "#1f3a5c"],
+        ["#dbe8f5", "#2c4d73"],
     ];
     const MAX = 24; // bolas que caben en el bombo a la vez
     const RB = 0.07; // radio de cada bola (el bombo mide 1 de ancho)

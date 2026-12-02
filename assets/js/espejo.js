@@ -41,7 +41,7 @@ sincBombo(restantes());
 
 // Confeti del cartel de bingo
 (function () {
-    const colores = ["#c8372d", "#d8aa4a", "#f6efe0", "#2f8f6b", "#3b6fc4"];
+    const colores = ["#007de9", "#5db4f5", "#ffffff", "#9fd3fb", "#0a3f7d"];
     const c = $("confeti");
     for (let i = 0; i < 60; i++) {
         const s = document.createElement("span");
