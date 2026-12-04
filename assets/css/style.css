@@ -792,28 +792,13 @@ body:not(.espejo) main {
     visibility: hidden;
 }
 
-/* Logo cuadrado en la esquina superior izquierda */
-.logo-esquina {
-    position: absolute;
-    top: 12px;
-    left: 12px;
-    width: 84px;
-    height: 84px;
-    z-index: 2;
+/* Logo cuadrado en el pie, antes de los iconos de GitHub */
+.pie-der {
+    display: flex;
+    align-items: center;
+    gap: 10px;
 }
-@media (max-width: 1150px) {
-    body:not(.espejo) .logo-esquina {
-        position: static;
-        display: block;
-        margin: 8px 0 0 16px;
-        width: 56px;
-        height: 56px;
-    }
-}
-.espejo .logo-esquina {
-    width: min(13vh, 8vw);
-    height: min(13vh, 8vw);
-}
-.espejo.revolviendo .logo-esquina {
-    visibility: hidden;
+.pie .logo-pie {
+    height: 34px;
+    width: 34px;
 }
