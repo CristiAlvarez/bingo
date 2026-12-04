@@ -626,17 +626,23 @@ button.bingo:not(.alt) {
 .bingo-sub {
     color: #8fd0ff;
 }
-/* Espejo: logotipo y título arriba, a todo el ancho */
+
+/* Espejo: logotipo y título sobre la parrilla */
 .espejo::before {
     display: none;
 }
-.espejo main {
-    grid-template-rows: auto 1fr;
-    row-gap: 1.5vh;
+.espejo .derecha {
+    grid-column: 2;
+    grid-row: 1;
+    --ancho: min(100%, calc((100vh - 48px - 26vh) * 10 / 9));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2vh;
+    min-width: 0;
 }
 .espejo .cabecera {
-    grid-column: 1 / -1;
-    grid-row: 1;
+    width: var(--ancho);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -644,34 +650,25 @@ button.bingo:not(.alt) {
     text-align: center;
 }
 .espejo .cabecera img {
-    height: 20vh;
+    height: 13vh;
     width: auto;
 }
 .espejo .cabecera h1 {
     margin: 0;
-    font-size: 1.5vw;
+    font-size: 2.5vw;
     line-height: 1.1;
     font-weight: 800;
     color: var(--ink);
 }
-.espejo .ball,
-.espejo .bombo {
-    grid-column: 1;
-    grid-row: 2;
-    width: min(100%, calc(100vh - 48px - 30vh));
-}
-.espejo .board {
-    grid-column: 2;
-    grid-row: 2;
-    width: min(100%, calc((100vh - 48px - 30vh) * 10 / 9));
+.espejo .derecha .board {
+    width: var(--ancho);
 }
 .espejo .board div:not(.on) {
     background: #fff;
 }
-.espejo.revolviendo .cabecera {
+.espejo.revolviendo .derecha {
     visibility: hidden;
 }
-
 /* Bolas con un azul más suave y apagado */
 .espejo .ball {
     background: radial-gradient(circle at 35% 30%, #c4d9ee 0, #7aa4cf 40%, #4a7aab 75%, #2c4d73 100%);
