@@ -59,6 +59,7 @@ h1 {
     font-size: 1.5rem;
     font-weight: 800;
     margin: 0 0 12px;
+    text-align: center;
 }
 .top {
     display: grid;
@@ -691,4 +692,128 @@ button.bingo:not(.alt) {
 }
 .ball {
     border-color: #6f9cc9;
+}
+
+/* Pie de página: copyright, logo y enlaces a GitHub */
+.pie {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    flex-wrap: wrap;
+    padding: 8px 16px;
+    background: #fff;
+    border-top: 1px solid var(--line);
+    color: var(--ink);
+    font-size: 0.8rem;
+}
+.pie img {
+    height: 26px;
+    width: auto;
+    display: block;
+}
+.pie p {
+    margin: 0;
+}
+.pie a {
+    color: inherit;
+}
+.pie .redes {
+    display: flex;
+    gap: 6px;
+}
+.pie .redes a {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    color: #0069c6;
+}
+.pie .redes a:hover {
+    background: var(--bg);
+}
+.pie .redes a:focus-visible {
+    outline: 3px solid #0069c6;
+    outline-offset: 2px;
+}
+.pie .redes svg {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+}
+.pie .redes svg.trazo {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+@media (max-width: 560px) {
+    .pie {
+        justify-content: center;
+        text-align: center;
+    }
+}
+
+/* Principal: el pie queda abajo y el tablero ocupa el resto de la pantalla */
+body:not(.espejo) {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    min-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+}
+body:not(.espejo) main {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+}
+
+/* Espejo: pie fijo y discreto, con sitio reservado para que no tape nada */
+.espejo main {
+    padding-bottom: calc(24px + 6vh);
+}
+.espejo .ball,
+.espejo .bombo {
+    width: min(100%, calc(100vh - 48px - 6vh));
+}
+.espejo .derecha {
+    --ancho: min(100%, calc((100vh - 48px - 6vh - 26vh) * 10 / 9));
+}
+.espejo .pie {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1;
+    padding: 6px 16px;
+}
+.espejo.revolviendo .pie {
+    visibility: hidden;
+}
+
+/* Logo cuadrado en la esquina superior izquierda */
+.logo-esquina {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    width: 84px;
+    height: 84px;
+    z-index: 2;
+}
+@media (max-width: 1150px) {
+    body:not(.espejo) .logo-esquina {
+        position: static;
+        display: block;
+        margin: 8px 0 0 16px;
+        width: 56px;
+        height: 56px;
+    }
+}
+.espejo .logo-esquina {
+    width: min(13vh, 8vw);
+    height: min(13vh, 8vw);
+}
+.espejo.revolviendo .logo-esquina {
+    visibility: hidden;
 }
