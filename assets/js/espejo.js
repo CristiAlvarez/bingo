@@ -26,6 +26,12 @@ function render() {
         if (drawn.includes(n)) d.className = "on" + (n === drawn[drawn.length - 1] ? " now" : "");
         b.appendChild(d);
     }
+    // Las 3 últimas bolas, la más reciente primero
+    $("ultimas").innerHTML = drawn
+        .slice(-3)
+        .reverse()
+        .map((n) => `<span>${n}</span>`)
+        .join("");
 }
 
 function mostrarBola(n, animar) {

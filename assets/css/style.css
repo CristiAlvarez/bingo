@@ -56,9 +56,9 @@ main {
     padding: 16px;
 }
 h1 {
-    font-size: 1.5rem;
-    font-weight: 800;
-    margin: 0 0 12px;
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 0 0 5px;
     text-align: center;
 }
 .top {
@@ -672,9 +672,9 @@ button.bingo:not(.alt) {
 }
 .espejo .cabecera h1 {
     margin: 0;
-    font-size: 2.5vw;
+    font-size: 1.5vw;
     line-height: 1.1;
-    font-weight: 800;
+    font-weight: 600;
     color: var(--ink);
 }
 .espejo .derecha .board {
@@ -837,4 +837,71 @@ body:not(.espejo) main {
         width: 16px;
         height: 16px;
     }
+}
+
+/* Espejo: bombo sobre la bola y últimas 3 bolas sobre el tablero */
+.espejo .izquierda {
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2vh;
+    min-width: 0;
+}
+.espejo:not(.revolviendo) .bombo {
+    display: block;
+    position: relative;
+    flex: none;
+    width: 20vh;
+    height: 20vh;
+    border-width: 0.6vh;
+    border-color: #0069c6;
+    background: radial-gradient(circle, #2f86d8, #0a4f9c);
+    box-shadow: 0 1.5vh 2vh -1vh rgba(0, 40, 100, 0.45);
+}
+.espejo .izquierda .ball {
+    flex: none;
+    width: min(100%, calc(100vh - 48px - 6vh - 22vh));
+}
+.espejo .derecha {
+    --ancho: min(100%, calc((100vh - 48px - 6vh - 35vh) * 10 / 9));
+}
+.espejo .ultimas {
+    width: var(--ancho);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.4vh;
+    min-height: 6.5vh;
+}
+.espejo .ultimas:empty {
+    visibility: hidden;
+}
+.espejo .ultimas::before {
+    content: "Últimas bolas";
+    margin-right: 0.8vw;
+    font-weight: 600;
+    font-size: min(1.4vw, 2.4vh);
+    color: var(--muted);
+}
+.espejo .ultimas span {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 6.5vh;
+    height: 6.5vh;
+    border-radius: 50%;
+    font-weight: 800;
+    font-size: 3.2vh;
+    line-height: 1;
+    color: #2c4d73;
+    border: 0.4vh solid #a9c6e3;
+    background: radial-gradient(circle at 35% 30%, #fff, #dbe8f5 70%);
+}
+.espejo .ultimas span:first-child {
+    color: #fff;
+    border-color: #4a7aab;
+    background: radial-gradient(circle at 35% 30%, #9fc0e2, #4a7aab 65%, #2c4d73);
 }
