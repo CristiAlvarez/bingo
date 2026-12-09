@@ -694,68 +694,6 @@ button.bingo:not(.alt) {
     border-color: #6f9cc9;
 }
 
-/* Pie de página: copyright, logo y enlaces a GitHub */
-.pie {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px 16px;
-    flex-wrap: wrap;
-    padding: 8px 16px;
-    background: #fff;
-    border-top: 1px solid var(--line);
-    color: var(--ink);
-    font-size: 0.8rem;
-}
-.pie img {
-    height: 26px;
-    width: auto;
-    display: block;
-}
-.pie p {
-    margin: 0;
-}
-.pie a {
-    color: inherit;
-}
-.pie .redes {
-    display: flex;
-    gap: 6px;
-}
-.pie .redes a {
-    display: grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    color: #0069c6;
-}
-.pie .redes a:hover {
-    background: var(--bg);
-}
-.pie .redes a:focus-visible {
-    outline: 3px solid #0069c6;
-    outline-offset: 2px;
-}
-.pie .redes svg {
-    width: 20px;
-    height: 20px;
-    fill: currentColor;
-}
-.pie .redes svg.trazo {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-@media (max-width: 560px) {
-    .pie {
-        justify-content: center;
-        text-align: center;
-    }
-}
-
 /* Principal: el pie queda abajo y el tablero ocupa el resto de la pantalla */
 body:not(.espejo) {
     display: flex;
@@ -792,13 +730,111 @@ body:not(.espejo) main {
     visibility: hidden;
 }
 
-/* Logo cuadrado en el pie, antes de los iconos de GitHub */
-.pie-der {
+/* Pie de página en una sola línea: copyright, logos y enlaces a GitHub */
+.pie {
     display: flex;
     align-items: center;
-    gap: 10px;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 12px;
+    padding: 8px 16px;
+    background: #fff;
+    border-top: 1px solid var(--line);
+    color: var(--ink);
+    font-size: 0.8rem;
 }
-.pie .logo-pie {
-    height: 34px;
-    width: 34px;
+.pie > img {
+    display: block;
+    flex: none;
+    height: 26px;
+    width: auto;
+}
+.pie p {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1 1 0;
+    flex-wrap: nowrap;
+    min-width: 0;
+    gap: 6px;
+    margin: 0;
+    white-space: nowrap;
+}
+.pie .titular {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.pie p .logo-pie {
+    display: block;
+    flex: none;
+    height: 28px;
+    width: 28px;
+}
+.pie p a {
+    flex: none;
+    color: inherit;
+}
+.pie .redes {
+    display: flex;
+    flex: none;
+    gap: 6px;
+}
+.pie .redes a {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    color: #0069c6;
+}
+.pie .redes a:hover {
+    background: var(--bg);
+}
+.pie .redes a:focus-visible {
+    outline: 3px solid #0069c6;
+    outline-offset: 2px;
+}
+.pie .redes svg {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+}
+.pie .redes svg.trazo {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+@media (max-width: 560px) {
+    .pie {
+        gap: 6px;
+        padding: 6px 8px;
+    }
+    .pie > img {
+        height: 16px;
+    }
+    .pie p {
+        font-size: 0.6rem;
+        gap: 4px;
+    }
+    .pie p .logo-pie {
+        height: 16px;
+        width: 16px;
+    }
+    .pie .lic {
+        display: none;
+    }
+    .pie .redes {
+        gap: 2px;
+    }
+    .pie .redes a {
+        width: 24px;
+        height: 24px;
+    }
+    .pie .redes svg {
+        width: 16px;
+        height: 16px;
+    }
 }
