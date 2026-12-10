@@ -905,3 +905,62 @@ body:not(.espejo) main {
     border-color: #4a7aab;
     background: radial-gradient(circle at 35% 30%, #9fc0e2, #4a7aab 65%, #2c4d73);
 }
+
+/* Espejo: bombo pequeño arriba a la izquierda y sin scroll */
+.espejo:not(.revolviendo) .bombo {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    width: min(14vh, 10vw);
+    height: min(14vh, 10vw);
+    z-index: 2;
+}
+.espejo .izquierda .ball {
+    width: min(100%, calc(100vh - 48px - 6vh));
+}
+.espejo .cabecera {
+    container-type: inline-size;
+}
+.espejo .cabecera h1 {
+    font-size: min(2.5vw, 4.6vh, 7.4cqw);
+}
+.espejo main {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+}
+.espejo {
+    overflow: hidden;
+}
+/* Cartel de bingo: revisión en verde y sin confeti ni título; bingo confirmado en azul */
+.bingo-overlay {
+    background: rgba(18, 92, 60, 0.96);
+}
+.espejo.validado .bingo-overlay {
+    background: rgba(6, 40, 86, 0.96);
+}
+.bingo-sub {
+    color: #bff0d8;
+}
+.espejo.validado .bingo-sub {
+    color: #8fd0ff;
+}
+.espejo.validado .bingo-titulo {
+    text-shadow:
+        0.04em 0.06em 0 #007de9,
+        0 0 0.3em rgba(93, 180, 245, 0.8);
+}
+.espejo.validado .bingo-marca {
+    background: #007de9;
+}
+.espejo:not(.validado) .bingo-titulo,
+.espejo:not(.validado) .confeti {
+    display: none;
+}
+.espejo:not(.validado) .bingo-sub {
+    font-size: min(8vw, 14vh);
+}
+.espejo:not(.validado) .bingo-esp {
+    font-size: min(4.6vw, 8vh);
+}

@@ -1,19 +1,3 @@
-/*
- * Copyright [2026] [CristiAlvarez (https://github.com/CristiAlvarez)]
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
 const $ = (id) => document.getElementById(id);
 let pool, drawn;
 let girando = false;
@@ -55,9 +39,11 @@ function render() {
         if (drawn.includes(n)) d.className = "on" + (n === drawn[drawn.length - 1] ? " now" : "");
         b.appendChild(d);
     }
-    $("count").textContent = drawn.length ? (pool.length ? `Bolas sacadas: ${drawn.length} de 90 · quedan ${pool.length}` : "Ya han salido las 90 bolas.") : "Pulsa «Sacar bola» para empezar.";
+    const n = pool.length,
+        bolas = n === 1 ? "1 bola" : `${n} bolas`;
+    $("count").textContent = validado ? `Bingo correcto: ${n === 1 ? "queda" : "quedan"} ${bolas} en el bombo.` : drawn.length ? (n ? `Bolas sacadas: ${drawn.length} de 90 · quedan ${n}` : "Ya han salido las 90 bolas.") : "Pulsa «Sacar bola» para empezar.";
     $("last").innerHTML = drawn
-        .slice(-8, -1)
+        .slice(-4)
         .reverse()
         .map((n) => `<span>${n}</span>`)
         .join("");
@@ -90,6 +76,7 @@ if (canal) {
         if (m.tipo === "hola") {
             enviar("estado"); // una pestaña nueva pide el estado actual
             if (revisando) canal.postMessage({ tipo: "bingo" });
+            if (validado) canal.postMessage({ tipo: "bingo-ok" });
         } else if (m.tipo === "estado") {
             const hayNueva = m.drawn.length > drawn.length;
             aplicarEstado(m.drawn);
@@ -99,7 +86,7 @@ if (canal) {
 }
 
 function revolver() {
-    if (girando || revisando) return;
+    if (girando || revisando || !pool.length) return;
     girando = true;
     pool = barajar(pool); // el bombo se mezcla de verdad
     $("bombo").classList.add("girando");
@@ -113,6 +100,7 @@ function revolver() {
         $("mix").disabled = false;
         $("draw").disabled = !pool.length;
         render();
+        draw(); // al terminar de revolver sale una bola nueva
     }, DURACION_BOMBO);
 }
 
@@ -139,14 +127,13 @@ $("correcto").onclick = () => {
     validado = true;
     $("correcto").hidden = true;
     $("bingo").textContent = "Continuar partida";
-    $("count").textContent = "Bingo correcto. ¡Enhorabuena!";
+    render(); // muestra cuántas bolas quedan en el bombo
     if (canal) canal.postMessage({ tipo: "bingo-ok" });
 };
 $("bingo").onclick = () => {
     if (!girando) setRevision(!revisando);
 };
 $("mix").onclick = revolver;
-crearBombo($("rot"));
 sincBombo = crearBombo($("rot"));
 $("draw").onclick = draw;
 $("reset").onclick = start;
