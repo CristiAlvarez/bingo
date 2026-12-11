@@ -61,16 +61,97 @@ const sincBombo = crearBombo($("rot"));
 const restantes = () => Array.from({ length: 90 }, (_, i) => i + 1).filter((n) => !drawn.includes(n));
 sincBombo(restantes());
 
-// Confeti del cartel de bingo
-(function () {
-    const colores = ["#007de9", "#5db4f5", "#ffffff", "#9fd3fb", "#0a3f7d"];
-    const c = $("confeti");
-    for (let i = 0; i < 60; i++) {
-        const s = document.createElement("span");
-        s.style.cssText = `left:${(Math.random() * 100).toFixed(1)}%;background:${colores[i % colores.length]};` + `--t:${(3 + Math.random() * 3).toFixed(2)}s;--d:${(-Math.random() * 6).toFixed(2)}s;` + `--r:${Math.round(360 + Math.random() * 720)}deg`;
-        c.appendChild(s);
+// Confeti disparado desde dos cañones, uno en cada esquina inferior
+const lienzo = $("confeti"),
+    pincel = lienzo.getContext("2d");
+const coloresConfeti = ["#007de9", "#5db4f5", "#ffffff", "#9fd3fb", "#0a3f7d", "#bfe0fb"];
+let particulas = [],
+    animConfeti = null,
+    tandas = [],
+    ultimoCuadro = 0;
+
+function ajustarLienzo() {
+    const d = window.devicePixelRatio || 1;
+    lienzo.width = innerWidth * d;
+    lienzo.height = innerHeight * d;
+    pincel.setTransform(d, 0, 0, d, 0, 0);
+}
+addEventListener("resize", ajustarLienzo);
+ajustarLienzo();
+
+function disparar(canon, lado) {
+    // lado: 1 = cañón izquierdo, -1 = cañón derecho
+    const r = canon.querySelector(".boca").getBoundingClientRect();
+    const H = innerHeight;
+    canon.classList.remove("dispara");
+    void canon.offsetWidth;
+    canon.classList.add("dispara");
+    for (let i = 0; i < 70; i++) {
+        const ang = ((-90 + lado * (12 + Math.random() * 42)) * Math.PI) / 180; // hacia arriba y hacia dentro
+        const vel = H * (1 + Math.random() * 1.1);
+        particulas.push({
+            x: r.left,
+            y: r.top,
+            vx: Math.cos(ang) * vel,
+            vy: Math.sin(ang) * vel,
+            w: ((7 + Math.random() * 7) * H) / 1080,
+            rot: Math.random() * 6.28,
+            vr: (Math.random() - 0.5) * 20,
+            fase: Math.random() * 6.28,
+            color: coloresConfeti[i % coloresConfeti.length],
+        });
     }
-})();
+    if (!animConfeti) {
+        ultimoCuadro = performance.now();
+        animConfeti = requestAnimationFrame(pintarConfeti);
+    }
+}
+
+function pintarConfeti(ahora) {
+    const dt = Math.min((ahora - ultimoCuadro) / 1000, 0.05);
+    ultimoCuadro = ahora;
+    const H = innerHeight,
+        g = H * 0.9,
+        freno = Math.exp(-2.2 * dt);
+    pincel.clearRect(0, 0, innerWidth, H);
+    particulas = particulas.filter((p) => p.y < H + 40);
+    for (const p of particulas) {
+        p.vx *= freno;
+        p.vy = p.vy * freno + g * dt; // gravedad con rozamiento del aire
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.rot += p.vr * dt;
+        p.fase += 7 * dt;
+        pincel.save();
+        pincel.translate(p.x, p.y);
+        pincel.rotate(p.rot);
+        pincel.scale(1, Math.cos(p.fase)); // el papelito se voltea al caer
+        pincel.fillStyle = p.color;
+        pincel.fillRect(-p.w / 2, -p.w / 4, p.w, p.w / 2);
+        pincel.restore();
+    }
+    animConfeti = particulas.length ? requestAnimationFrame(pintarConfeti) : null;
+}
+
+function dispararConfeti() {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    detenerConfeti();
+    [0, 550, 1100].forEach((ms) =>
+        tandas.push(
+            setTimeout(() => {
+                disparar($("canonIzq"), 1);
+                disparar($("canonDer"), -1);
+            }, ms),
+        ),
+    );
+}
+
+function detenerConfeti() {
+    tandas.forEach(clearTimeout);
+    tandas = [];
+    particulas = [];
+    pincel.clearRect(0, 0, innerWidth, innerHeight);
+}
 
 if ("BroadcastChannel" in window) {
     const canal = new BroadcastChannel("bingo90");
@@ -78,9 +159,14 @@ if ("BroadcastChannel" in window) {
         const m = e.data;
         if (m.tipo === "bombo") return revolver(m.ms);
         if (m.tipo === "bingo") return document.body.classList.add("cantando");
-        if (m.tipo === "bingo-ok") return document.body.classList.add("validado");
+        if (m.tipo === "bingo-ok") {
+            document.body.classList.add("validado");
+            dispararConfeti();
+            return;
+        }
         if (m.tipo === "bingo-fin") {
             document.body.classList.remove("cantando", "validado");
+            detenerConfeti();
             return;
         }
         if (m.tipo !== "estado") return;
